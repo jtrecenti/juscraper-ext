@@ -11,6 +11,7 @@ dev = [
     "playwright>=1.49",
     "juscraper==0.7.0",
     "websocket-client>=1.9.2",
+    "openpyxl>=3.1.5",
 ]
 
 [tool.uv]

@@ -1,4 +1,4 @@
-﻿// Service worker: guarda as coletas e abre a aba dos resultados; lê o token do JusBR nos pedidos do próprio portal.
+// Service worker: lê o token do JusBR nos pedidos do próprio portal e o entrega só ao content script do portal.
 "use strict";
 
 const CHAVE_TOKEN = "tokenPdpj";
@@ -33,19 +33,6 @@ chrome.webRequest.onSendHeaders.addListener(
 );
 
 chrome.runtime.onMessage.addListener((mensagem, remetente, responder) => {
-  if (mensagem.tipo === "abrir-resultados") {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    chrome.storage.local
-      .set({ [`coleta:${id}`]: mensagem.coleta })
-      .then(() => {
-        // Ao lado da aba da busca (e no mesmo grupo dela), não no fim da janela.
-        const origem = remetente.tab;
-        const onde = origem ? { index: origem.index + 1, openerTabId: origem.id, windowId: origem.windowId } : {};
-        return chrome.tabs.create({ url: chrome.runtime.getURL(`resultados/resultados.html?id=${id}`), ...onde });
-      })
-      .then(() => responder({ id }));
-    return true;
-  }
   if (mensagem.tipo === "token-pdpj") {
     // Só para o content script do próprio portal.
     const origem = remetente.origin || (remetente.url && new URL(remetente.url).origin);

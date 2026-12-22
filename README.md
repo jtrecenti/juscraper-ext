@@ -6,7 +6,12 @@ as mesmas regras dele.
 
 A ideia: a pessoa entra no site do tribunal, faz a busca como sempre (e resolve o captcha, se houver). A
 extensão põe um painel na página com um botão "Baixar dados desta pesquisa" e percorre as páginas seguintes com
-a sessão que já está aberta. O resultado abre numa aba da extensão, com uma tabela por tipo de dado, CSV e JSON.
+a sessão que já está aberta, com uma barra de progresso no painel. No fim, baixa sozinha uma planilha .xlsx,
+gerada no próprio navegador: uma aba por tabela (decisões, partes, movimentações...) e a aba `sobre`, com a fonte,
+a busca e a data. O painel fica com os botões para baixar a planilha de novo e para o .json completo.
+
+O Excel guarda no máximo 32.767 caracteres por célula. Um texto maior (o de um documento do JusBR, por exemplo)
+é cortado na planilha, e o painel avisa; o .json tem o texto inteiro.
 
 ## O que a prova de conceito cobre
 
@@ -37,8 +42,9 @@ Playwright). O painel fica num shadow DOM aberto, dentro de `#juscraper-ext`:
 - cada botão tem `data-juscraper-acao`: `baixar-processos` nas listas de processos, `baixar-pesquisa` no TJGO e
   `baixar-<aba>` na jurisprudência do TJSP (`baixar-A` para os acórdãos);
 - os campos têm ids estáveis (`#ate-pagina`, `#lista-cnj`, `#arquivo-cnj`, `#baixar-textos`);
-- a aba de resultados é `resultados/resultados.html?id=...`, e a coleta inteira fica em
-  `chrome.storage.local`, na chave `coleta:<id>`.
+- no fim, a planilha é baixada sozinha, com o nome `juscraper - <fonte> - <data e hora>.xlsx` (no Playwright,
+  `page.expect_download()`); os links `baixar-xlsx` e `baixar-json` do painel baixam de novo;
+- o andamento fica no `progress` do painel e no texto de `.status`, que termina com "Planilha baixada".
 
 O captcha continua sendo da pessoa: a extensão não resolve nem contorna captchas. Ela só aproveita a sessão
 depois que a busca foi feita.
@@ -58,7 +64,6 @@ gov.br da pessoa.
 
 ## Ainda falta
 
-- Teste de verdade no TJGO e no JusBR, com a extensão no Chrome de uma pessoa.
 - Captchas de texto (TJMA e outros): rodar no navegador, com onnxruntime-web, o modelo do `txtcaptcha`
   exportado para ONNX.
 - Segundo grau (`cposg`) e outros tribunais.

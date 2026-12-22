@@ -12,7 +12,7 @@ from playwright.sync_api import Page, sync_playwright
 RAIZ = Path(__file__).resolve().parents[1]
 EXTENSAO = RAIZ / "extensao"
 SAMPLES = Path(__file__).resolve().parent / "samples"
-LEITORES = ["comum/base.js", "leitores/esaj_cjsg.js", "leitores/esaj_cpopg.js", "leitores/tjgo_cjsg.js", "leitores/jusbr.js"]
+LEITORES = ["comum/base.js", "comum/xlsx.js", "leitores/esaj_cjsg.js", "leitores/esaj_cpopg.js", "leitores/tjgo_cjsg.js", "leitores/jusbr.js"]
 
 
 def sample(caminho: str, codificacao: str = "utf-8") -> str:

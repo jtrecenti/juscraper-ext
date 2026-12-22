@@ -17,6 +17,7 @@
     const decisoes = [];
     for (let pagina = 1; pagina <= ate; pagina++) {
       p.status(`${nome}: página ${pagina} de ${ate} (${decisoes.length} decisões até aqui)`);
+      p.progresso(pagina - 1, ate);
       const { texto } = await JE.buscarTexto(`${BASE}trocaDePagina.do?tipoDeDecisao=${aba}&pagina=${pagina}`, {
         codificacao: "windows-1252",
         headers: { Accept: "text/html; charset=latin1;" },
@@ -31,13 +32,12 @@
       decisoes.push(...lidas.map((decisao) => ({ pagina, ...decisao })));
       if (pagina < ate) await p.pausa(PAUSA_MS);
     }
-    p.status(`${nome}: ${decisoes.length} decisões. Abrindo os resultados...`);
-    await JE.entregar({
+    p.progresso(ate, ate);
+    await JE.entregar(p, {
       fonte: "TJSP cjsg",
       descricao: `${nome}: ${decisoes.length} de ${total} decisões (páginas 1 a ${ate} de ${paginas})`,
       tabelas: { decisoes },
     });
-    p.status(`${nome}: ${decisoes.length} decisões baixadas.`);
   }
 
   function conferir() {

@@ -57,11 +57,4 @@
   /** Corpo ``application/x-www-form-urlencoded`` em windows-1252, como o formulário de uma página iso-8859-1. */
   JE.formularioCp1252 = (pares) =>
     pares.map(([chave, valor]) => `${porcentoCp1252(chave)}=${porcentoCp1252(valor)}`).join("&");
-
-  /** Entrega a coleta ao background, que a guarda e abre a aba dos resultados. */
-  JE.entregar = (coleta) =>
-    chrome.runtime.sendMessage({
-      tipo: "abrir-resultados",
-      coleta: { criadaEm: new Date().toISOString(), url: location.href, ...coleta },
-    });
 })();

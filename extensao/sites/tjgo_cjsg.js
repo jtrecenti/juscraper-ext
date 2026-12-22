@@ -30,6 +30,7 @@
     for (let pagina = 2; pagina <= ate; pagina++) {
       await p.pausa(PAUSA_MS);
       p.status(`Página ${pagina} de ${ate} (${decisoes.length} decisões até aqui)`);
+      p.progresso(pagina - 1, ate);
       const { texto } = await JE.buscarTexto(URL_BUSCA, {
         method: "POST",
         codificacao: "windows-1252",
@@ -45,12 +46,12 @@
       }
       decisoes.push(...lidas.map((decisao) => ({ pagina, ...decisao })));
     }
-    await JE.entregar({
+    p.progresso(ate, ate);
+    await JE.entregar(p, {
       fonte: "TJGO cjsg",
       descricao: `${decisoes.length} de ${total} decisões (páginas 1 a ${ate} de ${paginas})`,
       tabelas: { decisoes },
     });
-    p.status(`${decisoes.length} decisões baixadas.`);
   }
 
   const total = JE.tjgoCjsg.total(document);

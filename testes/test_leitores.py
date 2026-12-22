@@ -1,4 +1,4 @@
-﻿"""Os leitores da extensão contra os samples do juscraper; no cjsg do TJSP, comparados com o parser do juscraper."""
+"""Os leitores da extensão contra os samples do juscraper; no cjsg do TJSP, comparados com o parser do juscraper."""
 from __future__ import annotations
 
 import re

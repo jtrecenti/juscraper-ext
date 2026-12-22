@@ -90,6 +90,7 @@
     const tabelas = { basicos: [], partes: [], movimentacoes: [] };
     for (const [i, cnj] of cnjs.entries()) {
       p.status(`Processo ${i + 1} de ${cnjs.length}: ${cnj}`);
+      p.progresso(i, cnjs.length);
       try {
         await consultar(p, cnj, tabelas);
       } catch (erro) {
@@ -99,12 +100,12 @@
       if (i < cnjs.length - 1) await p.pausa(PAUSA_MS);
     }
     const falhas = tabelas.basicos.filter((linha) => linha.motivo_falha).length;
-    await JE.entregar({
+    p.progresso(cnjs.length, cnjs.length);
+    await JE.entregar(p, {
       fonte: "TJSP cpopg",
       descricao: `${cnjs.length} números pesquisados, ${tabelas.basicos.length - falhas} processos lidos, ${falhas} falhas`,
       tabelas,
     });
-    p.status(`${cnjs.length} números pesquisados; ${falhas} sem dados.`);
   }
 
   const painel = JE.criarPainel({ titulo: "TJSP, processos de 1º grau" });

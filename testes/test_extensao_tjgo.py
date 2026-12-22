@@ -1,4 +1,4 @@
-﻿"""A extensão no TJGO real, com o Cloudflare Turnstile (``-m ao_vivo``).
+"""A extensão no TJGO real, com o Cloudflare Turnstile (``-m ao_vivo``).
 
 O teste abre o Chromium como um processo comum, com a extensão, e fala com a aba pelo protocolo de
 depuração (CDP), comando a comando, para fazer a busca e clicar no botão da extensão, como uma pessoa
@@ -21,6 +21,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+import openpyxl
 import pytest
 import websocket
 from playwright.sync_api import sync_playwright
@@ -63,12 +64,23 @@ class Aba:
 
 
 class Navegador:
-    def __init__(self, porta: int) -> None:
+    def __init__(self, porta: int, downloads: Path) -> None:
         self.porta = porta
+        self.downloads = downloads
+
+    def _json(self, caminho: str) -> Any:
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.porta}{caminho}") as resposta:  # noqa: S310
+            return json.load(resposta)
 
     def alvos(self) -> list[dict[str, Any]]:
-        with urllib.request.urlopen(f"http://127.0.0.1:{self.porta}/json/list") as resposta:  # noqa: S310
-            return json.load(resposta)
+        return self._json("/json/list")
+
+    def baixar_na_pasta(self) -> None:
+        """Os downloads (a planilha que a extensão baixa) vão para ``self.downloads``, não para a do usuário."""
+        self.downloads.mkdir(parents=True, exist_ok=True)
+        conexao = Aba(self._json("/json/version")["webSocketDebuggerUrl"])
+        conexao.comando("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": str(self.downloads)})
+        conexao.fechar()
 
     def aba(self, condicao: Callable[[str], bool], prazo: float = 60) -> Aba:
         limite = time.monotonic() + prazo
@@ -104,6 +116,16 @@ def _esperar(aba: Aba, expressao: str, prazo: float) -> Any:
     raise TimeoutError(f"não apareceu: {expressao}")
 
 
+def _esperar_arquivo(pasta: Path, padrao: str, prazo: float = 60) -> Path:
+    limite = time.monotonic() + prazo
+    while time.monotonic() < limite:
+        prontos = [p for p in pasta.glob(padrao) if not p.name.endswith(".crdownload")]
+        if prontos:
+            return prontos[0]
+        time.sleep(0.5)
+    raise TimeoutError(f"nenhum {padrao} em {pasta}")
+
+
 @pytest.fixture
 def navegador(tmp_path: Path) -> Iterator[Navegador]:
     with sync_playwright() as pw:
@@ -115,7 +137,8 @@ def navegador(tmp_path: Path) -> Iterator[Navegador]:
         f"--disable-extensions-except={EXTENSAO}", f"--load-extension={EXTENSAO}",
     ])
     try:
-        navegador = Navegador(_porta(perfil))
+        navegador = Navegador(_porta(perfil), tmp_path / "downloads")
+        navegador.baixar_na_pasta()
         # Com a URL na linha de comando, a aba fica em about:blank; pedida pelo CDP, ela carrega.
         aba = navegador.aba(lambda url: True)
         aba.comando("Page.navigate", {"url": URL})
@@ -144,14 +167,11 @@ def test_busca_com_turnstile_e_paginas_pela_extensao(navegador: Navegador, termo
     rotulo = _esperar(resultado, f"{botao}?.textContent", prazo=60)
     resultado.avaliar(f"{PAINEL}.querySelector('#ate-pagina').value = '3'; {botao}.click()")
 
-    aba = navegador.aba(lambda url: "resultados/resultados.html" in url, prazo=300)
-    linhas = _esperar(aba, (
-        "(async () => { const id = new URLSearchParams(location.search).get('id');"
-        " const c = (await chrome.storage.local.get('coleta:' + id))['coleta:' + id];"
-        " return c && c.tabelas.decisoes; })()"
-    ), prazo=30)
+    _esperar(resultado, f"{PAINEL}.querySelector('.status').textContent.includes('Planilha baixada')", prazo=300)
     resultado.fechar()
-    aba.fechar()
+    planilha = _esperar_arquivo(navegador.downloads, "*.xlsx")
+    cabecalho, *valores = openpyxl.load_workbook(planilha)["decisoes"].iter_rows(values_only=True)
+    linhas = [dict(zip(cabecalho, valor, strict=True)) for valor in valores]
 
     assert "páginas" in rotulo
     assert len(linhas) > 20

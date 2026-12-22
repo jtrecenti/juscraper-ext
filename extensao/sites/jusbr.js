@@ -48,6 +48,7 @@
     const brutos = [];
     for (const [i, cnj] of cnjs.entries()) {
       p.status(`Processo ${i + 1} de ${cnjs.length}: ${cnj}`);
+      p.progresso(i, cnjs.length);
       const bearer = await token();
       try {
         const busca = await json(`${API}?numeroProcesso=${JE.soDigitos(cnj)}`, bearer);
@@ -79,13 +80,13 @@
       }
       if (i < cnjs.length - 1) await p.pausa(PAUSA_MS);
     }
-    await JE.entregar({
+    p.progresso(cnjs.length, cnjs.length);
+    await JE.entregar(p, {
       fonte: "JusBR cpopg",
       descricao: `${cnjs.length} números pesquisados, ${tabelas.processos.length} tramitações, ${tabelas.falhas.length} falhas`,
       tabelas,
       brutos,
     });
-    p.status(`${cnjs.length} números pesquisados; ${tabelas.falhas.length} falhas.`);
   }
 
   const painel = JE.criarPainel({ titulo: "JusBR, processos" });

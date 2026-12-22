@@ -1,9 +1,9 @@
-﻿{
+{
   "manifest_version": 3,
   "name": "juscraper-ext (prova de conceito)",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Baixa os dados da pesquisa aberta no site do tribunal, no navegador e com a sessão de quem usa.",
-  "permissions": ["storage", "unlimitedStorage", "webRequest"],
+  "permissions": ["storage", "webRequest"],
   "host_permissions": [
     "https://esaj.tjsp.jus.br/*",
     "https://projudi.tjgo.jus.br/*",
@@ -14,22 +14,22 @@
   "content_scripts": [
     {
       "matches": ["https://esaj.tjsp.jus.br/cjsg/*"],
-      "js": ["comum/base.js", "comum/painel.js", "leitores/esaj_cjsg.js", "sites/tjsp_cjsg.js"],
+      "js": ["comum/base.js", "comum/xlsx.js", "comum/painel.js", "leitores/esaj_cjsg.js", "sites/tjsp_cjsg.js"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://esaj.tjsp.jus.br/cpopg/*"],
-      "js": ["comum/base.js", "comum/painel.js", "leitores/esaj_cpopg.js", "sites/tjsp_cpopg.js"],
+      "js": ["comum/base.js", "comum/xlsx.js", "comum/painel.js", "leitores/esaj_cpopg.js", "sites/tjsp_cpopg.js"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://projudi.tjgo.jus.br/ConsultaJurisprudencia*"],
-      "js": ["comum/base.js", "comum/painel.js", "leitores/tjgo_cjsg.js", "sites/tjgo_cjsg.js"],
+      "js": ["comum/base.js", "comum/xlsx.js", "comum/painel.js", "leitores/tjgo_cjsg.js", "sites/tjgo_cjsg.js"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://portaldeservicos.pdpj.jus.br/*"],
-      "js": ["comum/base.js", "comum/painel.js", "leitores/jusbr.js", "sites/jusbr.js"],
+      "js": ["comum/base.js", "comum/xlsx.js", "comum/painel.js", "leitores/jusbr.js", "sites/jusbr.js"],
       "run_at": "document_idle"
     }
   ]
