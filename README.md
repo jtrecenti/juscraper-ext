@@ -34,7 +34,8 @@ do tribunal.
 A extensão foi feita para ser usada também por um agente que controla o navegador (por exemplo, com o
 Playwright). O painel fica num shadow DOM aberto, dentro de `#juscraper-ext`:
 
-- cada botão tem `data-juscraper-acao` (`baixar-pesquisa`, `baixar-processos`);
+- cada botão tem `data-juscraper-acao`: `baixar-processos` nas listas de processos, `baixar-pesquisa` no TJGO e
+  `baixar-<aba>` na jurisprudência do TJSP (`baixar-A` para os acórdãos);
 - os campos têm ids estáveis (`#ate-pagina`, `#lista-cnj`, `#arquivo-cnj`, `#baixar-textos`);
 - a aba de resultados é `resultados/resultados.html?id=...`, e a coleta inteira fica em
   `chrome.storage.local`, na chave `coleta:<id>`.

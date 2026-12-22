@@ -32,7 +32,12 @@ chrome.runtime.onMessage.addListener((mensagem, remetente, responder) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     chrome.storage.local
       .set({ [`coleta:${id}`]: mensagem.coleta })
-      .then(() => chrome.tabs.create({ url: chrome.runtime.getURL(`resultados/resultados.html?id=${id}`) }))
+      .then(() => {
+        // Ao lado da aba da busca (e no mesmo grupo dela), não no fim da janela.
+        const origem = remetente.tab;
+        const onde = origem ? { index: origem.index + 1, openerTabId: origem.id, windowId: origem.windowId } : {};
+        return chrome.tabs.create({ url: chrome.runtime.getURL(`resultados/resultados.html?id=${id}`), ...onde });
+      })
       .then(() => responder({ id }));
     return true;
   }
