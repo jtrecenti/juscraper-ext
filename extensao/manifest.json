@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "juscraper-ext (prova de conceito)",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Baixa os dados da pesquisa aberta no site do tribunal, no navegador e com a sessão de quem usa.",
   "permissions": ["storage", "webRequest"],
   "host_permissions": [
@@ -25,6 +25,17 @@
     {
       "matches": ["https://projudi.tjgo.jus.br/ConsultaJurisprudencia*"],
       "js": ["comum/base.js", "comum/xlsx.js", "comum/painel.js", "leitores/tjgo_cjsg.js", "sites/tjgo_cjsg.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://jurisconsult.tjma.jus.br/*"],
+      "js": ["sites/tjma_pagina.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://jurisconsult.tjma.jus.br/*"],
+      "js": ["comum/base.js", "comum/xlsx.js", "comum/painel.js", "sites/tjma.js"],
       "run_at": "document_idle"
     },
     {

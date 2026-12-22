@@ -13,6 +13,10 @@ a busca e a data. O painel fica com os botões para baixar a planilha de novo e 
 O Excel guarda no máximo 32.767 caracteres por célula. Um texto maior (o de um documento do JusBR, por exemplo)
 é cortado na planilha, e o painel avisa; o .json tem o texto inteiro.
 
+![A extensão na jurisprudência do TJSP: busca, painel, progresso e planilha](docs/demo-tjsp-cjsg.gif)
+
+Vídeo em MP4: [docs/demo-tjsp-cjsg.mp4](docs/demo-tjsp-cjsg.mp4). Para gravar de novo: `uv run python scripts/gravar_demo.py`.
+
 ## O que a prova de conceito cobre
 
 | Site | Onde o painel aparece | O que baixa |
@@ -20,6 +24,7 @@ O Excel guarda no máximo 32.767 caracteres por célula. Um texto maior (o de um
 | TJSP, jurisprudência (`cjsg`) | na página de resultados da busca | decisões, 20 por página, até a página escolhida |
 | TJSP, processos do 1º grau (`cpopg`) | na consulta de processos | lista de números CNJ colada ou num arquivo: dados básicos, partes e movimentações |
 | TJGO, jurisprudência (Projudi, com Cloudflare Turnstile) | na página de resultados da busca | decisões; as páginas seguintes usam a paginação do site, que não pede um novo token |
+| TJMA, jurisprudência (Jurisconsult, com captcha de texto e reCAPTCHA) | na lista de resultados da busca | decisões; o captcha de texto já vem preenchido, e as páginas seguintes saem da paginação do próprio site (em teste) |
 | JusBR (`portaldeservicos.pdpj.jus.br`) | no portal, com a pessoa logada pelo gov.br | lista de números CNJ: processos, movimentos, partes, documentos e, se pedido, o texto dos documentos |
 
 No JusBR, a extensão usa o token que o próprio portal manda nas chamadas dele. O token fica só na memória da
@@ -46,8 +51,9 @@ Playwright). O painel fica num shadow DOM aberto, dentro de `#juscraper-ext`:
   `page.expect_download()`); os links `baixar-xlsx` e `baixar-json` do painel baixam de novo;
 - o andamento fica no `progress` do painel e no texto de `.status`, que termina com "Planilha baixada".
 
-O captcha continua sendo da pessoa: a extensão não resolve nem contorna captchas. Ela só aproveita a sessão
-depois que a busca foi feita.
+O reCAPTCHA e o Turnstile continuam sendo da pessoa: rodam no navegador dela, na busca. A exceção é o captcha
+de texto do TJMA, que a extensão preenche com a resposta que o próprio site manda junto com a imagem; a pessoa
+confere e clica em consultar.
 
 ## Testes
 
