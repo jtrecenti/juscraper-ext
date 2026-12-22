@@ -99,3 +99,9 @@ def test_cnjs_e_formulario_cp1252(ler):
     assert cnjs == ["1000000-10.2024.8.26.0100", "0805675-94.2020.8.12.0002"]
     corpo = ler("(p) => JE.formularioCp1252(p)", [["Texto", "usucapião \u2013 rural"], ["a b", "€✓"]])
     assert corpo == "Texto=usucapi%E3o+%96+rural&a+b=%80%26%2310003%3B"
+
+def test_decodifica_utf8_e_cai_no_windows_1252(ler):
+    decodificar = "(b) => JE.decodificar(new Uint8Array(b))"
+    assert ler(decodificar, list("Apelação Cível".encode())) == "Apelação Cível"
+    assert ler(decodificar, list("Apelação Cível".encode("cp1252"))) == "Apelação Cível"
+    assert ler(decodificar, list("sem acento".encode())) == "sem acento"

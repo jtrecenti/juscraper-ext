@@ -6,6 +6,7 @@ passa), e daí em diante usa só a extensão. No fim, a extensão baixa a planil
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -75,6 +76,10 @@ def test_cjsg_baixa_tres_paginas(contexto: BrowserContext, tmp_path: Path):
     assert 40 < len(decisoes) <= 60
     assert {"processo", "cd_acordao", "relator", "data_julgamento", "ementa"} <= set(decisoes[0])
     assert {linha["pagina"] for linha in decisoes} == {1, 2, 3}
+    # Texto decodificado certo (a paginação vem em UTF-8): acentos inteiros, sem "Ã§" de UTF-8 lido como latin-1.
+    textos = [str(v) for linha in decisoes for v in [*linha, *linha.values()] if v]
+    assert not [t for t in textos if re.search("[\u00c3\u00c2][\u0080-\u00bf]", t)]
+    assert any("Apelação" in t for t in textos)
     assert len(completo["tabelas"]["decisoes"]) == len(decisoes)
     sobre = {linha["campo"]: linha["valor"] for linha in _linhas(planilha["sobre"])}
     assert sobre["fonte"] == "TJSP cjsg"

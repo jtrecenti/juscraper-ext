@@ -13,11 +13,24 @@
 
   JE.html = (texto) => new DOMParser().parseFromString(texto, "text/html");
 
-  /** GET ou POST na sessão da página; devolve o texto já decodificado. */
-  JE.buscarTexto = async (url, { codificacao = "utf-8", ...opcoes } = {}) => {
+  /**
+   * Os bytes como texto: UTF-8 se forem UTF-8 válido, senão ``reserva`` (o windows-1252 dos portais
+   * antigos). Os portais nem sempre dizem a codificação certa, e o mesmo portal muda de uma página para
+   * outra; texto em windows-1252 com acento quase nunca é UTF-8 válido, então a ordem é segura.
+   */
+  JE.decodificar = (bytes, reserva = "windows-1252") => {
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      return new TextDecoder(reserva).decode(bytes);
+    }
+  };
+
+  /** GET ou POST na sessão da página; devolve o texto já decodificado (``codificacao`` é a reserva). */
+  JE.buscarTexto = async (url, { codificacao = "windows-1252", ...opcoes } = {}) => {
     const resposta = await fetch(url, { credentials: "include", ...opcoes });
     if (!resposta.ok) throw new Error(`HTTP ${resposta.status} em ${new URL(url).pathname}`);
-    const texto = new TextDecoder(codificacao).decode(await resposta.arrayBuffer());
+    const texto = JE.decodificar(new Uint8Array(await resposta.arrayBuffer()), codificacao);
     return { texto, url: resposta.url };
   };
 
