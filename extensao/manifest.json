@@ -1,4 +1,4 @@
-{
+﻿{
   "manifest_version": 3,
   "name": "juscraper-ext (prova de conceito)",
   "version": "0.0.1",
@@ -7,7 +7,8 @@
   "host_permissions": [
     "https://esaj.tjsp.jus.br/*",
     "https://projudi.tjgo.jus.br/*",
-    "https://*.pdpj.jus.br/*"
+    "https://*.pdpj.jus.br/*",
+    "https://sso.cloud.pje.jus.br/*"
   ],
   "background": { "service_worker": "background.js" },
   "content_scripts": [

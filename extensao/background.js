@@ -1,29 +1,34 @@
-// Service worker: guarda as coletas e abre a aba dos resultados; lê o token do JusBR nos pedidos do próprio portal.
+﻿// Service worker: guarda as coletas e abre a aba dos resultados; lê o token do JusBR nos pedidos do próprio portal.
 "use strict";
 
 const CHAVE_TOKEN = "tokenPdpj";
+const CLIENTE_DO_PORTAL = "portalexterno-frontend";
 
-/** O ``exp`` do JWT, em milissegundos, sem conferir a assinatura (só para avisar que expirou). */
-function expiracao(jwt) {
+/** As declarações do JWT, sem conferir a assinatura (só para saber de quem é e quando expira). */
+function declaracoes(jwt) {
   try {
-    const carga = JSON.parse(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return carga.exp ? carga.exp * 1000 : null;
+    return JSON.parse(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
   } catch {
     return null;
   }
 }
 
-// O portal do JusBR manda ``Authorization: Bearer <jwt>`` às APIs do PDPJ depois do login.
-// O token fica só na memória da sessão do navegador (``storage.session``), e nunca vai para o log.
+// O portal do JusBR manda ``Authorization: Bearer <jwt>`` ao ``userinfo`` do SSO logo ao abrir, e às APIs
+// do PDPJ quando a pessoa consulta. Só vale o token do cliente do portal (``azp``), não o de outros
+// sistemas do PJe que usem o mesmo SSO. O token fica só na memória da sessão do navegador
+// (``storage.session``), e nunca vai para o log.
 chrome.webRequest.onSendHeaders.addListener(
   (pedido) => {
     const cabecalho = (pedido.requestHeaders || []).find((h) => h.name.toLowerCase() === "authorization");
     const valor = cabecalho && cabecalho.value;
-    if (!valor || !valor.startsWith("Bearer ") || valor === "Bearer undefined") return;
+    if (!valor || !valor.startsWith("Bearer ")) return;
     const token = valor.slice("Bearer ".length);
-    chrome.storage.session.set({ [CHAVE_TOKEN]: { token, expiraEm: expiracao(token), vistoEm: Date.now() } });
+    const carga = declaracoes(token);
+    if (!carga || carga.azp !== CLIENTE_DO_PORTAL) return;
+    const expiraEm = carga.exp ? carga.exp * 1000 : null;
+    chrome.storage.session.set({ [CHAVE_TOKEN]: { token, expiraEm, vistoEm: Date.now() } });
   },
-  { urls: ["https://*.pdpj.jus.br/*"] },
+  { urls: ["https://*.pdpj.jus.br/*", "https://sso.cloud.pje.jus.br/auth/realms/pje/protocol/openid-connect/userinfo"] },
   ["requestHeaders", "extraHeaders"]
 );
 
