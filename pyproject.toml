@@ -1,0 +1,22 @@
+[project]
+name = "juscraper-ext-testes"
+version = "0.0.0"
+description = "Testes da extensão juscraper-ext (leitores contra os samples do juscraper e a extensão carregada no Chromium)."
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "playwright>=1.49",
+    "juscraper==0.7.0",
+    "websocket-client>=1.9.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["testes"]
+markers = ["ao_vivo: pede o portal do tribunal de verdade"]
+addopts = "-m 'not ao_vivo'"
